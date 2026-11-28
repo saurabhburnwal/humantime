@@ -325,9 +325,11 @@ impl FromStr for Unit {
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
-            "nanos" | "nsec" | "ns" => Ok(Self::Nanosecond),
+            "nanoseconds" | "nanosecond" | "nanos" | "nsec" | "ns" => Ok(Self::Nanosecond),
             // micro sign (U+00B5) and Greek small letter mu (U+03BC)
-            "usec" | "us" | "\u{b5}s" | "\u{3bc}s" => Ok(Self::Microsecond),
+            "microseconds" | "microsecond" | "usec" | "us" | "\u{b5}s" | "\u{3bc}s" => {
+                Ok(Self::Microsecond)
+            }
             "milliseconds" | "millisecond" | "millis" | "msec" | "ms" => Ok(Self::Millisecond),
             "seconds" | "second" | "secs" | "sec" | "s" => Ok(Self::Second),
             "minutes" | "minute" | "min" | "mins" | "m" => Ok(Self::Minute),
@@ -346,8 +348,9 @@ impl FromStr for Unit {
 /// The duration object is a concatenation of time spans. Where each time
 /// span is an integer number and a suffix. Supported suffixes:
 ///
-/// * `nsec`, `ns` -- nanoseconds
-/// * `usec`, `us`, `µs` (micro sign U+00B5 or Greek mu U+03BC) -- microseconds
+/// * `nanoseconds`, `nanosecond`, `nanos`, `nsec`, `ns` -- nanoseconds
+/// * `microseconds`, `microsecond`, `usec`, `us`, `µs` (micro sign U+00B5 or
+///   Greek mu U+03BC) -- microseconds
 /// * `milliseconds`, `millisecond`, `millis`, `msec`, `ms` -- milliseconds
 /// * `seconds`, `second`, `sec`, `s`
 /// * `minutes`, `minute`, `min`, `m`
