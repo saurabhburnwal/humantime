@@ -322,7 +322,7 @@ impl FromStr for Unit {
         match s {
             "nanos" | "nsec" | "ns" => Ok(Self::Nanosecond),
             "usec" | "us" | "µs" => Ok(Self::Microsecond),
-            "millis" | "msec" | "ms" => Ok(Self::Millisecond),
+            "milliseconds" | "millisecond" | "millis" | "msec" | "ms" => Ok(Self::Millisecond),
             "seconds" | "second" | "secs" | "sec" | "s" => Ok(Self::Second),
             "minutes" | "minute" | "min" | "mins" | "m" => Ok(Self::Minute),
             "hours" | "hour" | "hr" | "hrs" | "h" => Ok(Self::Hour),
@@ -342,7 +342,7 @@ impl FromStr for Unit {
 ///
 /// * `nsec`, `ns` -- nanoseconds
 /// * `usec`, `us`, `µs` -- microseconds
-/// * `msec`, `ms` -- milliseconds
+/// * `milliseconds`, `millisecond`, `millis`, `msec`, `ms` -- milliseconds
 /// * `seconds`, `second`, `sec`, `s`
 /// * `minutes`, `minute`, `min`, `m`
 /// * `hours`, `hour`, `hr`, `hrs`, `h`
