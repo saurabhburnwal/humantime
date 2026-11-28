@@ -171,8 +171,14 @@ impl Parser<'_> {
     }
 
     fn parse_first_char(&mut self) -> Result<Option<u64>, Error> {
-        let off = self.off();
-        for c in self.iter.by_ref() {
+        loop {
+            // offset of the character about to be read, so errors point at it
+            // rather than at any whitespace skipped before it
+            let off = self.off();
+            let c = match self.iter.next() {
+                Some(c) => c,
+                None => return Ok(None),
+            };
             match c {
                 '0'..='9' => {
                     return Ok(Some(c as u64 - '0' as u64));
@@ -183,7 +189,6 @@ impl Parser<'_> {
                 }
             }
         }
-        Ok(None)
     }
 
     fn parse_fractional_part(&mut self, off: &mut usize) -> Result<Fraction, Error> {
@@ -857,5 +862,14 @@ mod test {
         );
         assert_eq!(parse_duration("222nsec221nanosmsec7s5msec572s").unwrap_err().to_string(),
                    "unknown time unit \"nanosmsec\", supported units: ns, us/µs, ms, sec, min, hours, days, weeks, months, years (and few variations)");
+    }
+
+    #[test]
+    fn test_number_expected_offset_after_whitespace() {
+        // the offset must point at the offending character, not at the
+        // whitespace skipped before it
+        assert_eq!(parse_duration("10s   !"), Err(Error::NumberExpected(6)));
+        assert_eq!(parse_duration("   !"), Err(Error::NumberExpected(3)));
+        assert_eq!(parse_duration("1s \t x"), Err(Error::NumberExpected(5)));
     }
 }
