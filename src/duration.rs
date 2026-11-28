@@ -130,7 +130,7 @@ impl Parser<'_> {
                             .ok_or(Error::NumberOverflow)?;
                     }
                     c if c.is_whitespace() => {}
-                    'a'..='z' | 'A'..='Z' | 'µ' => {
+                    'a'..='z' | 'A'..='Z' | '\u{b5}' | '\u{3bc}' => {
                         break;
                     }
                     '.' => {
@@ -154,7 +154,7 @@ impl Parser<'_> {
                         continue 'outer;
                     }
                     c if c.is_whitespace() => break,
-                    'a'..='z' | 'A'..='Z' | 'µ' => {}
+                    'a'..='z' | 'A'..='Z' | '\u{b5}' | '\u{3bc}' => {}
                     _ => {
                         return Err(Error::InvalidCharacter(off));
                     }
@@ -207,7 +207,7 @@ impl Parser<'_> {
                         .ok_or(Error::NumberOverflow)?;
                 }
                 c if c.is_whitespace() => {}
-                'a'..='z' | 'A'..='Z' | 'µ' => {
+                'a'..='z' | 'A'..='Z' | '\u{b5}' | '\u{3bc}' => {
                     break;
                 }
                 _ => {
@@ -321,7 +321,8 @@ impl FromStr for Unit {
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
             "nanos" | "nsec" | "ns" => Ok(Self::Nanosecond),
-            "usec" | "us" | "µs" => Ok(Self::Microsecond),
+            // micro sign (U+00B5) and Greek small letter mu (U+03BC)
+            "usec" | "us" | "\u{b5}s" | "\u{3bc}s" => Ok(Self::Microsecond),
             "milliseconds" | "millisecond" | "millis" | "msec" | "ms" => Ok(Self::Millisecond),
             "seconds" | "second" | "secs" | "sec" | "s" => Ok(Self::Second),
             "minutes" | "minute" | "min" | "mins" | "m" => Ok(Self::Minute),
@@ -341,7 +342,7 @@ impl FromStr for Unit {
 /// span is an integer number and a suffix. Supported suffixes:
 ///
 /// * `nsec`, `ns` -- nanoseconds
-/// * `usec`, `us`, `µs` -- microseconds
+/// * `usec`, `us`, `µs` (micro sign U+00B5 or Greek mu U+03BC) -- microseconds
 /// * `milliseconds`, `millisecond`, `millis`, `msec`, `ms` -- milliseconds
 /// * `seconds`, `second`, `sec`, `s`
 /// * `minutes`, `minute`, `min`, `m`
@@ -571,6 +572,11 @@ mod test {
         assert_eq!(parse_duration("3.1us"), Ok(Duration::new(0, 3100)));
         assert_eq!(parse_duration("3.01us"), Ok(Duration::new(0, 3010)));
         assert_eq!(parse_duration("3.001us"), Ok(Duration::new(0, 3001)));
+        // micro sign (U+00B5) and Greek small letter mu (U+03BC) are equivalent
+        let micro_sign = parse_duration("1.5\u{b5}s");
+        assert_eq!(micro_sign, Ok(Duration::new(0, 1500)));
+        assert_eq!(parse_duration("1.5\u{3bc}s"), micro_sign);
+        assert_eq!(parse_duration("163\u{3bc}s"), parse_duration("163\u{b5}s"));
         for input in &["3.0001us", "0.0001us", "0.123456us"] {
             let bad_ms_frac = parse_duration(input);
             assert!(
